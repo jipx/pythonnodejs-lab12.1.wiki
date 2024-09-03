@@ -43,4 +43,5 @@ As you can see, the code checks whether the API Gateway URL string has been conf
 				showProblem(JSON.parse(response).message_str);
 			}
 		}
-	}`
+	}
+`
