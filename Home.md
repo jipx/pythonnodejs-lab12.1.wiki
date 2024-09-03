@@ -13,26 +13,10 @@ CSRF Protection: Ensure that the API server is protected against CSRF attacks, p
 2. Error Handling:
 Error Parsing: The handleReportCreationError function simply logs the error and shows a generic message. It could be more informative by checking if the error response contains any specific message and displaying that to the user.
 javascript
-Copy code
-function handleReportCreationError(response) {
-    console.error(response);
-    let errorMessage = "Something went wrong";
-    if (response && response.responseJSON && response.responseJSON.message_str) {
-        errorMessage = response.responseJSON.message_str;
-    }
-    showProblem(errorMessage);
-}
+
 3. Response Handling:
 Response Parsing: In handleReportCreationSuccess, you are attempting to parse the response twice if response.message_str is not present. Consider cleaning up the logic to avoid redundant parsing.
-javascript
-Copy code
-function handleReportCreationSuccess(response) {
-    console.info(response);
-    let message = response.message_str || response.executionArn
-        ? "Report is being generated, please check your email"
-        : JSON.parse(response).message_str;
-    showProblem(message);
-}
+
 4. Code Readability:
 Function Naming: The function names like showProblem could be more descriptive. For example, displayError or displayMessage could better indicate the function's purpose.
 Comments: The comments in the code are somewhat vague or unnecessary (e.g., //have to be logge din and //construct bearer token in the headerTODO). It would be better to either improve or remove them.
@@ -45,50 +29,65 @@ Null/Undefined Checks: Instead of checking if (something === null), consider usi
 UX Consideration: When an error occurs, you might want to provide users with additional actions or advice, like retrying the operation or contacting support.
 Updated Code Example:
 
-async function attemptCreateReport(ce) {
-    const apiUrl = window.COFFEE_CONFIG.API_GW_BASE_URL_STR;
-    if (!apiUrl) {
-        displayError("I have no POST API to call!");
-        return;
-    }
+async function attemptCreateReport() {
+    const apiUrl = getApiUrl();
+    if (!apiUrl) return displayMessage("I have no POST API to call!");
 
-    const token = localStorage.getItem("bearer_str");
-    if (!token) {
-        return displayError("You need to be logged in to create a report");
-    }
+    const token = getToken();
+    if (!token) return displayMessage("You need to be logged in to create a report");
 
     try {
-        const response = await $.ajax({
-            url: `${apiUrl}/create_report`,
-            method: "POST",
-            data: {},
-            headers: {
-                "Authorization": `Bearer ${token}`
-            }
-        });
+        const response = await createReport(apiUrl, token);
         handleReportCreationSuccess(response);
     } catch (error) {
         handleReportCreationError(error);
     }
 }
 
+function getApiUrl() {
+    return window.COFFEE_CONFIG?.API_GW_BASE_URL_STR || null;
+}
+
+function getToken() {
+    return localStorage.getItem("bearer_str");
+}
+
+async function createReport(apiUrl, token) {
+    return $.ajax({
+        url: `${apiUrl}/create_report`,
+        method: "POST",
+        headers: {
+            "Authorization": `Bearer ${token}`
+        }
+    });
+}
+
 function handleReportCreationSuccess(response) {
     console.info(response);
-    const message = response.message_str || response.executionArn
-        ? "Report is being generated, please check your email"
-        : JSON.parse(response).message_str || "Unexpected response format";
-    displayError(message);
+    const message = getMessageFromResponse(response);
+    displayMessage(message);
 }
 
-function handleReportCreationError(response) {
-    console.error(response);
-    let errorMessage = "Something went wrong";
-    if (response?.responseJSON?.message_str) {
-        errorMessage = response.responseJSON.message_str;
+function getMessageFromResponse(response) {
+    if (response.message_str) {
+        return response.message_str;
+    } 
+    if (response.executionArn) {
+        return "Report is being generated, please check your email";
     }
-    displayError(errorMessage);
+    return "Unexpected response format";
 }
 
-function displayError(message) {
+function handleReportCreationError(error) {
+    console.error(error);
+    const errorMessage = getErrorMessageFromError(error);
+    displayMessage(errorMessage);
+}
+
+function getErrorMessageFromError(error) {
+    return error?.responseJSON?.message_str || "Something went wrong";
+}
+
+function displayMessage(message) {
     alert(message);
 }
