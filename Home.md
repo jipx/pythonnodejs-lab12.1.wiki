@@ -4,7 +4,7 @@ observe the logic that appears in the attemptCreateReport function, which starts
 
 As you can see, the code checks whether the API Gateway URL string has been configured (you configured this in the config.js website file in Task 4). If it has been configured, the function passes the Authorization HTTP header value.
 
-`function attemptCreateReport(ce){
+function attemptCreateReport(ce){
 		if(window.COFFEE_CONFIG.API_GW_BASE_URL_STR === null){
 			showProblem("I have no POST API to call!");
 			return;
@@ -44,4 +44,3 @@ As you can see, the code checks whether the API Gateway URL string has been conf
 			}
 		}
 	}
-`
