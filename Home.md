@@ -29,7 +29,7 @@ Null/Undefined Checks: Instead of checking if (something === null), consider usi
 UX Consideration: When an error occurs, you might want to provide users with additional actions or advice, like retrying the operation or contacting support.
 Updated Code Example:
 
-`
+```
 async function attemptCreateReport() {
     const apiUrl = getApiUrl();
     if (!apiUrl) return displayMessage("I have no POST API to call!");
@@ -93,4 +93,3 @@ function displayMessage(message) {
     alert(message);
 }
 
-`
